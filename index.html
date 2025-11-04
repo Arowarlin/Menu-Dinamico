@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sistema de menú dinámico multinivel con JavaScript y JSON">
+    <meta name="author" content="Arowarlin Suarez Diaz">
+    <meta name="keywords" content="menu dinámico, JavaScript, JSON, UASD, multinivel">
+    <title>Menú Dinámico Multinivel - Suarez Solutions</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #17a2b8;
+            --dark-color: #343a40;
+            --light-color: #f8f9fa;
+            --white: #ffffff;
+            --gray: #6c757d;
+            --border-radius: 10px;
+            --transition: all 0.3s ease;
+            --box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 30px;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+
+        .logo {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: white;
+            font-weight: 800;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            flex-shrink: 0;
+        }
+
+        .logo-container > div {
+            text-align: left;
+        }
+
+        .brand-subtitle {
+            font-size: 1rem;
+            color: var(--secondary-color);
+            font-weight: 700;
+            margin-top: 5px;
+        }
+
+        .header h1 {
+            color: var(--primary-color);
+            margin-bottom: 5px;
+            font-size: 2rem;
+        }
+
+        .header h1 i {
+            margin-right: 10px;
+        }
+
+        .header p {
+            color: var(--gray);
+            font-size: 1.1rem;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            animation: fadeIn 0.7s ease;
+        }
+
+        .menu-section {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: var(--box-shadow);
+            animation: slideUp 0.5s ease;
+        }
+
+        .menu-section h2 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+        }
+
+        .menu-section h3 {
+            color: var(--dark-color);
+            margin-bottom: 15px;
+            margin-top: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        nav {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .menu > li {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .menu > li:last-child {
+            border-bottom: none;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 20px;
+            color: var(--white);
+            text-decoration: none;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .menu-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            padding-left: 30px;
+        }
+
+        .menu-item i {
+            margin-right: 10px;
+        }
+
+        .menu-item-content {
+            display: flex;
+            align-items: center;
+            flex: 1;
+        }
+
+        .submenu-toggle {
+            background: none;
+            border: none;
+            color: var(--white);
+            cursor: pointer;
+            padding: 5px 10px;
+            font-size: 18px;
+            transition: transform 0.3s ease;
+            border-radius: 5px;
+        }
+
+        .submenu-toggle:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .submenu-toggle.active {
+            transform: rotate(180deg);
+        }
+
+        .submenu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .submenu.active {
+            max-height: 500px;
+        }
+
+        .submenu li {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .submenu li:last-child {
+            border-bottom: none;
+        }
+
+        .submenu .menu-item {
+            padding-left: 50px;
+            font-size: 14px;
+        }
+
+        .submenu .menu-item:hover {
+            padding-left: 60px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group label i {
+            margin-right: 5px;
+            color: var(--primary-color);
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group small {
+            display: block;
+            margin-top: 5px;
+            color: var(--gray);
+            font-size: 12px;
+        }
+
+        .form-group small a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        .form-group small a:hover {
+            text-decoration: underline;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            font-family: inherit;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn i {
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--gray);
+            color: var(--white);
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+            color: var(--white);
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.4);
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            color: var(--white);
+        }
+
+        .btn-success:hover {
+            background: #218838;
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        }
+
+        .btn-info {
+            background: var(--info-color);
+            color: var(--white);
+        }
+
+        .btn-info:hover {
+            background: #138496;
+            box-shadow: 0 5px 15px rgba(23, 162, 184, 0.4);
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-group .btn {
+            flex: 1;
+        }
+
+        .menu-list {
+            margin-top: 30px;
+        }
+
+        .menu-list-item {
+            background: var(--light-color);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: var(--transition);
+            border-left: 4px solid transparent;
+        }
+
+        .menu-list-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            border-left-color: var(--primary-color);
+        }
+
+        .menu-list-item.indented {
+            margin-left: 20px;
+            background: #e9ecef;
+            border-left: 4px solid var(--secondary-color);
+        }
+
+        .menu-list-item-info {
+            flex: 1;
+        }
+
+        .menu-list-item-info strong {
+            color: var(--primary-color);
+            display: block;
+            margin-bottom: 5px;
+            font-size: 15px;
+        }
+
+        .menu-list-item-info strong i {
+            margin-right: 5px;
+        }
+
+        .menu-list-item-info small {
+            color: var(--gray);
+            font-size: 12px;
+        }
+
+        .menu-list-item-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .menu-list-item-actions button {
+            padding: 8px 12px;
+            font-size: 12px;
+        }
+
+        .submenu-badge {
+            background: var(--primary-color);
+            color: var(--white);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            margin-left: 8px;
+            font-weight: normal;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alert.show {
+            display: flex;
+            animation: slideIn 0.3s ease;
+        }
+
+        .alert i {
+            font-size: 18px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .mobile-menu-toggle {
+            display: none;
+            background: var(--primary-color);
+            color: var(--white);
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 15px;
+            width: 100%;
+            font-size: 16px;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .mobile-menu-toggle:hover {
+            background: var(--secondary-color);
+        }
+
+        .header-info {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .header-info p {
+            margin: 5px 0;
+            font-size: 0.95rem;
+        }
+
+        .footer {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: var(--box-shadow);
+            margin-top: 30px;
+            animation: fadeIn 1s ease;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 20px;
+        }
+
+        .footer-section h4 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .footer-section p {
+            margin: 8px 0;
+            color: var(--gray);
+            line-height: 1.6;
+        }
+
+        .footer-section strong {
+            color: var(--dark-color);
+        }
+
+        .footer a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+            color: var(--secondary-color);
+        }
+
+        .footer-bottom {
+            border-top: 2px solid #e0e0e0;
+            padding-top: 20px;
+            text-align: center;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 968px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .header p {
+                font-size: 0.95rem;
+            }
+
+            .menu-section {
+                padding: 20px;
+            }
+
+            .mobile-menu-toggle {
+                display: block;
+            }
+
+            nav {
+                display: none;
+            }
+
+            nav.mobile-active {
+                display: block;
+            }
+
+            .btn-group {
+                flex-direction: column;
+            }
+
+            .btn-group .btn {
+                width: 100%;
+            }
+
+            .menu-list-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .menu-list-item-actions {
+                width: 100%;
+            }
+
+            .menu-list-item-actions button {
+                flex: 1;
+            }
+
+            .logo {
+                width: 50px;
+                height: 50px;
+                font-size: 24px;
+            }
+            
+            .logo-container {
+                gap: 15px;
+                flex-direction: column;
+            }
+
+            .logo-container > div {
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.2rem;
+            }
+
+            .menu-section h2 {
+                font-size: 1.2rem;
+            }
+
+            .submenu .menu-item {
+                padding-left: 35px;
+            }
+
+            .submenu .menu-item:hover {
+                padding-left: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo-container">
+                <div class="logo">SS</div>
+                <div>
+                    <h1><i class="fas fa-bars"></i> Sistema de Menú Dinámico Multinivel</h1>
+                    <p class="brand-subtitle">Suarez Solutions</p>
+                </div>
+            </div>
+            <p>Gestiona tu menú de navegación de forma dinámica con JSON</p>
+            <div class="header-info">
+                <p><strong>Desarrollado por:</strong> Arowarlin Suarez Diaz</p>
+                <p><strong>Universidad:</strong> UASD (Universidad Autónoma de Santo Domingo)</p>
+                <p><strong>Profesor:</strong> Radhames Silverio Gonzalez</p>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <section class="menu-section">
+                <h2><i class="fas fa-list"></i> Menú de Navegación</h2>
+                
+                <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">
+                    <i class="fas fa-bars"></i> Mostrar/Ocultar Menú
+                </button>
+                
+                <nav id="menu-nav">
+                    <ul class="menu" id="menu-container"></ul>
+                </nav>
+
+                <div class="menu-list">
+                    <h3><i class="fas fa-th-list"></i> Gestión de Opciones</h3>
+                    <div id="menu-list-container"></div>
+                </div>
+            </section>
+
+            <section class="menu-section">
+                <h2 id="form-title"><i class="fas fa-plus-circle"></i> Agregar Opción</h2>
+                
+                <div id="alert-container"></div>
+
+                <form id="menu-form">
+                    <input type="hidden" id="edit-id">
+                    
+                    <div class="form-group">
+                        <label for="nombre">
+                            <i class="fas fa-tag"></i> Nombre de la Opción *
+                        </label>
+                        <input type="text" id="nombre" required placeholder="Ej: Inicio, Servicios, Contacto" maxlength="50">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="enlace">
+                            <i class="fas fa-link"></i> Enlace URL *
+                        </label>
+                        <input type="text" id="enlace" required placeholder="Ej: /inicio, /servicios, #contacto">
+                        <small>Usa '#' para opciones sin enlace directo</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="icono">
+                            <i class="fas fa-icons"></i> Icono (Font Awesome)
+                        </label>
+                        <input type="text" id="icono" placeholder="Ej: fa-home, fa-briefcase, fa-envelope">
+                        <small>
+                            Visita <a href="https://fontawesome.com/icons" target="_blank" rel="noopener">Font Awesome</a> para ver iconos disponibles
+                        </small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="parent-id">
+                            <i class="fas fa-sitemap"></i> Opción Padre (para submenú)
+                        </label>
+                        <select id="parent-id">
+                            <option value="">Ninguno (Menú Principal)</option>
+                        </select>
+                        <small>Selecciona una opción padre para crear un submenú</small>
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="submit" class="btn btn-primary btn-block">
+                            <i class="fas fa-save"></i> <span id="btn-submit-text">Guardar Opción</span>
+                        </button>
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-secondary" onclick="resetForm()">
+                            <i class="fas fa-redo"></i> Limpiar
+                        </button>
+                        <button type="button" class="btn btn-success" onclick="exportMenu()">
+                            <i class="fas fa-download"></i> Exportar JSON
+                        </button>
+                        <button type="button" class="btn btn-info" onclick="importMenu()">
+                            <i class="fas fa-upload"></i> Importar JSON
+                        </button>
+                    </div>
+                </form>
+
+                <input type="file" id="import-file" accept=".json" style="display: none;">
+            </section>
+        </div>
+
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4><i class="fas fa-user-graduate"></i> Información del Estudiante</h4>
+                    <p><strong>Nombre:</strong> Arowarlin Suarez Diaz</p>
+                    <p><strong>Universidad:</strong> UASD - Universidad Autónoma de Santo Domingo</p>
+                    <p><strong>Profesor:</strong> Radhames Silverio Gonzalez</p>
+                </div>
+                <div class="footer-section">
+                    <h4><i class="fas fa-code"></i> Proyecto</h4>
+                    <p>Sistema de Menú Dinámico Multinivel</p>
+                    <p>Desarrollado con <i class="fas fa-heart" style="color: #e74c3c;"></i> usando JavaScript y JSON</p>
+                    <p>
+                        <a href="https://github.com/arowarlin/menu-dinamico-multinivel" target="_blank" rel="noopener">
+                            <i class="fab fa-github"></i> Ver en GitHub
+                        </a> | 
+                        <a href="mailto:warlinsuarez20@gmail.com">
+                            <i class="fas fa-envelope"></i> warlinsuarez20@gmail.com
+                        </a>
+                    </p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Suarez Solutions - Arowarlin Suarez Diaz - UASD. Todos los derechos reservados.</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        let menuData = [
+            { id: 1, nombre: "Inicio", enlace: "/inicio", icono: "fa-home", parentId: null },
+            { id: 2, nombre: "Sobre Nosotros", enlace: "/sobre-nosotros", icono: "fa-users", parentId: null },
+            { id: 3, nombre: "Servicios", enlace: "#", icono: "fa-briefcase", parentId: null },
+            { id: 4, nombre: "Desarrollo Web", enlace: "/servicios/desarrollo-web", icono: "fa-code", parentId: 3 },
+            { id: 5, nombre: "Diseño Gráfico", enlace: "/servicios/diseno-grafico", icono: "fa-palette", parentId: 3 },
+            { id: 6, nombre: "Marketing Digital", enlace: "/servicios/marketing", icono: "fa-chart-line", parentId: 3 },
+            { id: 7, nombre: "Consultoría SEO", enlace: "/servicios/seo", icono: "fa-search", parentId: 3 },
+            { id: 8, nombre: "Portafolio", enlace: "/portafolio", icono: "fa-folder-open", parentId: null },
+            { id: 9, nombre: "Proyectos Web", enlace: "/portafolio/web", icono: "fa-laptop-code", parentId: 8 },
+            { id: 10, nombre: "Proyectos Móviles", enlace: "/portafolio/mobile", icono: "fa-mobile-alt", parentId: 8 },
+            { id: 11, nombre: "Blog", enlace: "/blog", icono: "fa-blog", parentId: null },
+            { id: 12, nombre: "Contacto", enlace: "/contacto", icono: "fa-envelope", parentId: null }
+        ];
+
+        let nextId = 13;
+
+        function sanitizeHTML(str) {
+            const temp = document.createElement('div');
+            temp.textContent = str;
+            return temp.innerHTML;
+        }
+
+        function renderMenu() {
+            const menuContainer = document.getElementById('menu-container');
+            menuContainer.innerHTML = '';
+            const mainItems = menuData.filter(item => !item.parentId);
+            mainItems.forEach(item => {
+                const li = createMenuItemElement(item);
+                menuContainer.appendChild(li);
+            });
+            updateParentSelect();
+            renderMenuList();
+        }
+
+        function createMenuItemElement(item) {
+            const li = document.createElement('li');
+            const subItems = menuData.filter(sub => sub.parentId === item.id);
+            const menuItem = document.createElement('a');
+            menuItem.className = 'menu-item';
+            menuItem.href = item.enlace;
+            if (subItems.length > 0) {
+                menuItem.onclick = (e) => e.preventDefault();
+            }
+            const content = document.createElement('span');
+            content.className = 'menu-item-content';
+            content.innerHTML = `
+                ${item.icono ? `<i class="fas ${sanitizeHTML(item.icono)}"></i>` : ''}
+                ${sanitizeHTML(item.nombre)}
+            `;
+            menuItem.appendChild(content);
+            if (subItems.length > 0) {
+                const toggle = document.createElement('button');
+                toggle.className = 'submenu-toggle';
+                toggle.innerHTML = '<i class="fas fa-chevron-down"></i>';
+                toggle.onclick = function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    this.classList.toggle('active');
+                    this.closest('li').querySelector('.submenu').classList.toggle('active');
+                };
+                menuItem.appendChild(toggle);
+            }
+            li.appendChild(menuItem);
+            if (subItems.length > 0) {
+                const submenu = document.createElement('ul');
+                submenu.className = 'submenu';
+                subItems.forEach(subItem => {
+                    const subLi = document.createElement('li');
+                    const subLink = document.createElement('a');
+                    subLink.className = 'menu-item';
+                    subLink.href = subItem.enlace;
+                    subLink.innerHTML = `
+                        ${subItem.icono ? `<i class="fas ${sanitizeHTML(subItem.icono)}"></i>` : ''}
+                        ${sanitizeHTML(subItem.nombre)}
+                    `;
+                    subLi.appendChild(subLink);
+                    submenu.appendChild(subLi);
+                });
+                li.appendChild(submenu);
+            }
+            return li;
+        }
+
+        function renderMenuList() {
+            const listContainer = document.getElementById('menu-list-container');
+            listContainer.innerHTML = '';
+            if (menuData.length === 0) {
+                listContainer.innerHTML = '<p style="color: #999; text-align: center; padding: 20px;">No hay opciones en el menú</p>';
+                return;
+            }
+            menuData.forEach(item => {
+                const subItems = menuData.filter(sub => sub.parentId === item.id);
+                const div = document.createElement('div');
+                div.className = 'menu-list-item';
+                if (item.parentId) {
+                    div.classList.add('indented');
+                }
+                div.innerHTML = `
+                    <div class="menu-list-item-info">
+                        <strong>
+                            ${item.icono ? `<i class="fas ${sanitizeHTML(item.icono)}"></i>` : ''} 
+                            ${sanitizeHTML(item.nombre)}
+                            ${subItems.length > 0 ? `<span class="submenu-badge">${subItems.length} submenú(s)</span>` : ''}
+                        </strong>
+                        <small>${sanitizeHTML(item.enlace)}${item.parentId ? ' (Submenú)' : ' (Principal)'}</small>
+                    </div>
+                    <div class="menu-list-item-actions">
+                        <button class="btn btn-secondary" onclick="editMenuItem(${item.id})">
+                            <i class="fas fa-edit"></i> Editar
+                        </button>
+                        <button class="btn btn-danger" onclick="deleteMenuItem(${item.id})">
+                            <i class="fas fa-trash"></i> Eliminar
+                        </button>
+                    </div>
+                `;
+                listContainer.appendChild(div);
+            });
+        }
+
+        function updateParentSelect() {
+            const parentSelect = document.getElementById('parent-id');
+            const currentEditId = document.getElementById('edit-id').value;
+            const mainItems = menuData.filter(item => !item.parentId && item.id != currentEditId);
+            parentSelect.innerHTML = '<option value="">Ninguno (Menú Principal)</option>';
+            mainItems.forEach(item => {
+                const option = document.createElement('option');
+                option.value = item.id;
+                option.textContent = item.nombre;
+                parentSelect.appendChild(option);
+            });
+        }
+
+        function showAlert(message, type = 'success') {
+            const alertContainer = document.getElementById('alert-container');
+            const iconClass = type === 'success' ? 'check-circle' : type === 'danger' ? 'exclamation-circle' : 'info-circle';
+            alertContainer.innerHTML = `
+                <div class="alert alert-${type} show">
+                    <i class="fas fa-${iconClass}"></i>
+                    ${sanitizeHTML(message)}
+                </div>
+            `;
+            document.querySelector('.menu-section:last-child').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            setTimeout(() => {
+                const alert = alertContainer.querySelector('.alert');
+                if (alert) {
+                    alert.classList.remove('show');
+                    setTimeout(() => { alertContainer.innerHTML = ''; }, 300);
+                }
+            }, 4000);
+        }
+
+        document.getElementById('menu-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const editId = document.getElementById('edit-id').value;
+            const nombre = document.getElementById('nombre').value.trim();
+            const enlace = document.getElementById('enlace').value.trim();
+            const icono = document.getElementById('icono').value.trim();
+            const parentId = document.getElementById('parent-id').value;
+
+            if (!nombre) {
+                showAlert('El nombre es obligatorio', 'danger');
+                return;
+            }
+            if (nombre.length > 50) {
+                showAlert('El nombre no puede exceder 50 caracteres', 'danger');
+                return;
+            }
+            if (!enlace) {
+                showAlert('El enlace es obligatorio', 'danger');
+                return;
+            }
+            const urlPattern = /^(\/|#|https?:\/\/)/i;
+            if (!urlPattern.test(enlace)) {
+                showAlert('El enlace debe comenzar con /, # o http(s)://', 'danger');
+                return;
+            }
+            const isDuplicate = menuData.some(item => item.nombre.toLowerCase() === nombre.toLowerCase() && item.id != editId);
+            if (isDuplicate) {
+                showAlert('Ya existe una opción con ese nombre', 'danger');
+                return;
+            }
+
+            if (editId) {
+                const index = menuData.findIndex(item => item.id == editId);
+                if (index !== -1) {
+                    menuData[index] = {
+                        id: parseInt(editId),
+                        nombre,
+                        enlace,
+                        icono,
+                        parentId: parentId ? parseInt(parentId) : null
+                    };
+                    showAlert('Opción actualizada correctamente', 'success');
+                }
+            } else {
+                menuData.push({
+                    id: nextId++,
+                    nombre,
+                    enlace,
+                    icono,
+                    parentId: parentId ? parseInt(parentId) : null
+                });
+                showAlert('Opción agregada correctamente', 'success');
+            }
+            renderMenu();
+            resetForm();
+        });
+
+        function editMenuItem(id) {
+            const item = menuData.find(item => item.id === id);
+            if (item) {
+                document.getElementById('edit-id').value = item.id;
+                document.getElementById('nombre').value = item.nombre;
+                document.getElementById('enlace').value = item.enlace;
+                document.getElementById('icono').value = item.icono || '';
+                updateParentSelect();
+                document.getElementById('parent-id').value = item.parentId || '';
+                document.getElementById('form-title').innerHTML = '<i class="fas fa-edit"></i> Editar Opción';
+                document.getElementById('btn-submit-text').textContent = 'Actualizar Opción';
+                document.querySelector('.menu-section:last-child').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function deleteMenuItem(id) {
+            const item = menuData.find(item => item.id === id);
+            const subItems = menuData.filter(sub => sub.parentId === id);
+            let confirmMessage = `¿Estás seguro de eliminar "${item.nombre}"?`;
+            if (subItems.length > 0) {
+                confirmMessage += `\n\nEsta opción tiene ${subItems.length} submenú(s) que también serán eliminados.`;
+            }
+            if (confirm(confirmMessage)) {
+                menuData = menuData.filter(item => item.id !== id && item.parentId !== id);
+                renderMenu();
+                showAlert('Opción eliminada correctamente', 'success');
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('menu-form').reset();
+            document.getElementById('edit-id').value = '';
+            document.getElementById('form-title').innerHTML = '<i class="fas fa-plus-circle"></i> Agregar Opción';
+            document.getElementById('btn-submit-text').textContent = 'Guardar Opción';
+            updateParentSelect();
+        }
+
+        function exportMenu() {
+            const dataStr = JSON.stringify(menuData, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            const fecha = new Date().toISOString().split('T')[0];
+            link.href = url;
+            link.download = `menu-${fecha}.json`;
+            link.click();
+            URL.revokeObjectURL(url);
+            showAlert('Menú exportado correctamente', 'success');
+        }
+
+        function importMenu() {
+            document.getElementById('import-file').click();
+        }
+
+        document.getElementById('import-file').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            if (file.type !== 'application/json') {
+                showAlert('Por favor selecciona un archivo JSON válido', 'danger');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    if (!Array.isArray(importedData)) {
+                        throw new Error('El archivo debe contener un array de opciones');
+                    }
+                    const isValid = importedData.every(item => 
+                        item.hasOwnProperty('id') &&
+                        item.hasOwnProperty('nombre') &&
+                        item.hasOwnProperty('enlace')
+                    );
+                    if (!isValid) {
+                        throw new Error('La estructura del JSON no es válida');
+                    }
+                    if (confirm(`¿Deseas importar ${importedData.length} opciones? Esto reemplazará el menú actual.`)) {
+                        menuData = importedData;
+                        const maxId = Math.max(...menuData.map(item => item.id), 0);
+                        nextId = maxId + 1;
+                        renderMenu();
+                        showAlert(`Menú importado correctamente: ${importedData.length} opciones`, 'success');
+                    }
+                } catch (error) {
+                    showAlert(`Error al importar: ${error.message}`, 'danger');
+                }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        });
+
+        function toggleMobileMenu() {
+            document.getElementById('menu-nav').classList.toggle('mobile-active');
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            renderMenu();
+            console.log('✅ Sistema de menú dinámico Suarez Solutions inicializado correctamente');
+            console.log(`📊 Total de opciones: ${menuData.length}`);
+        });
+    </script>
+</body>
+</html>
